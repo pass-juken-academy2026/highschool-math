@@ -67,5 +67,12 @@ for (const spec of cases) {
   }
   console.log(spec.name + ': ' + questions.length + ' questions across ' + stimuli.length + ' connected large questions');
 }
+// The difficulty selector must expose the separately maintained advanced bank.
+if (!/if\(!list&&mode===\"level\"\)\{const level=Number\(\$\(\"difficulty\"\)\.value\);source=level===3\?ADVANCED_MATH_QUESTIONS:/.test(source)) {
+  errors.push('Difficulty mode: advanced level is not connected to ADVANCED_MATH_QUESTIONS');
+}
+if (!source.includes('ADVANCED_MATH_QUESTIONS.includes(q)')) {
+  errors.push('Difficulty mode: advanced questions are not labeled as advanced');
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-console.log('Common-test mathematics structure checks passed.');
+console.log('Common-test and difficulty-mode mathematics checks passed.');
