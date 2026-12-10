@@ -118,6 +118,28 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         const persisted = await storagePage.evaluate(key => localStorage.getItem(key), probeKey);
         if (persisted !== probeValue) failures.push(rel + ': localStorage value did not survive page reload');
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
+        if (rel === 'practice.html') {
+          await storagePage.goto(route + '?mode=basic', { waitUntil: 'domcontentloaded', timeout: 20000 });
+          await storagePage.locator('#start').click();
+          for (let step = 0; step < 40; step++) {
+            if (await storagePage.locator('#result').isVisible()) break;
+            const options = storagePage.locator('#choices button');
+            await options.first().waitFor({ state: 'visible', timeout: 5000 });
+            await options.first().click();
+            await storagePage.locator('#check').click();
+            await storagePage.locator('#next').click();
+          }
+          const savedWeakness = await storagePage.evaluate(() => localStorage.getItem('highschoolMathWeakness'));
+          if (savedWeakness === null) throw new Error('数学の弱点記録が保存されていません');
+          const parsedWeakness = JSON.parse(savedWeakness);
+          if (!parsedWeakness || typeof parsedWeakness !== 'object' || Array.isArray(parsedWeakness)) {
+            throw new Error('数学の弱点記録の形式が不正です');
+          }
+          await storagePage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+          const restoredWeakness = await storagePage.evaluate(() => localStorage.getItem('highschoolMathWeakness'));
+          if (restoredWeakness !== savedWeakness) throw new Error('再読み込み後に数学の弱点記録を復元できません');
+          await storagePage.evaluate(() => localStorage.removeItem('highschoolMathWeakness'));
+        }
       } catch (e) {
         failures.push(rel + ': localStorage reload persistence check failed: ' + e.message);
       } finally {
