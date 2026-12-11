@@ -107,6 +107,22 @@ try {
   if (!geometric || geometric[1][geometric[2]] !== '30' || !String(geometric[3]).includes('したがって正解は30')) {
     errors.push('Advanced geometric-series question must mark 30 as the correct answer.');
   }
+  const expectedAdvancedAnswers = [
+    ['2つの解が、ともに 0 より大きく 4 より小さい', '0<a<4−√7'],
+    ['箱Aには赤玉4個', '9/10'],
+    ['成功確率0.6', '0.33696'],
+    ['第1項から第8項までの和', '502'],
+    ['最大値と最小値の組合せ', '最大値10、最小値−22'],
+    ['囲まれた部分の面積', '9/2'],
+    ['偏角 π/4 の半直線上', '2+2i'],
+    ['第2項と第4項の和が20', '30']
+  ];
+  for (const [promptPart, expected] of expectedAdvancedAnswers) {
+    const question = advancedQuestions.find(q => String(q[0]).includes(promptPart));
+    if (!question || question[1][question[2]] !== expected) {
+      errors.push('Advanced mathematics answer mismatch: ' + promptPart + ' (expected ' + expected + ').');
+    }
+  }
 } catch (e) {
   errors.push('Could not validate advanced mathematics questions: ' + e.message);
 }
