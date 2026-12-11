@@ -79,5 +79,28 @@ if (!/if\(!list&&mode===\"level\"\)\{const level=Number\(\$\(\"difficulty\"\)\.v
 if (!source.includes('ADVANCED_MATH_QUESTIONS.includes(q)')) {
   errors.push('Difficulty mode: advanced questions are not labeled as advanced');
 }
+
+let advancedQuestions;
+try {
+  advancedQuestions = extractArray(source, 'ADVANCED_MATH_QUESTIONS');
+  const positions = [0, 0, 0, 0];
+  for (const [i, q] of advancedQuestions.entries()) {
+    if (!Array.isArray(q) || q.length < 4 || !Array.isArray(q[1]) || q[1].length !== 4 ||
+        !Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3 || !String(q[3] || '').trim()) {
+      errors.push('Advanced mathematics question ' + (i + 1) + ': malformed record.');
+      continue;
+    }
+    positions[q[2]]++;
+  }
+  if (JSON.stringify(positions) !== JSON.stringify([2, 2, 2, 2])) {
+    errors.push('Advanced mathematics answer positions must be balanced A-D; found ' + positions.join(','));
+  }
+  const geometric = advancedQuestions.find(q => String(q[0]).includes('第2項と第4項の和が20'));
+  if (!geometric || geometric[2] !== 0 || !String(geometric[3]).includes('したがって正解は30')) {
+    errors.push('Advanced geometric-series question must mark 30 as the correct answer.');
+  }
+} catch (e) {
+  errors.push('Could not validate advanced mathematics questions: ' + e.message);
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Common-test and difficulty-mode mathematics checks passed.');
