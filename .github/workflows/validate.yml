@@ -171,3 +171,5 @@ jobs:
           PY
       - name: Check common-test structure and stimulus links
         run: node tests/common-test-audit.cjs
+      - name: Check question difficulty classification
+        run: node tests/difficulty-audit.cjs
