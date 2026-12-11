@@ -39,6 +39,7 @@ for (const spec of cases) {
   if (questions.length !== spec.expectedQuestions) errors.push(spec.name + ': expected ' + spec.expectedQuestions + ' questions, found ' + questions.length);
   if (stimuli.length !== spec.expectedGroups) errors.push(spec.name + ': expected ' + spec.expectedGroups + ' stimuli, found ' + stimuli.length);
   const seen = new Set(), sizes = new Map(), prompts = new Set();
+  const answerPositions = [0, 0, 0, 0];
   let previousIndex = null;
   for (let i = 0; i < questions.length; i++) {
     const q = questions[i], label = spec.name + ' question ' + (i + 1);
@@ -46,6 +47,7 @@ for (const spec of cases) {
     if (typeof q[0] !== 'string' || !q[0].trim()) errors.push(label + ': empty prompt');
     if (!Array.isArray(q[1]) || q[1].length !== 4 || q[1].some(x => typeof x !== 'string' || !x.trim())) errors.push(label + ': expected four non-empty options');
     if (!Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3) errors.push(label + ': invalid answer index');
+    else answerPositions[q[2]]++;
     const statedAnswer = String(q[3] || '').match(/正解は([A-D])/);
     if (statedAnswer && Number(q[2]) !== statedAnswer[1].charCodeAt(0) - 65) errors.push(label + ': explanation answer label does not match answer index');
     if (typeof q[3] !== 'string' || !q[3].trim()) errors.push(label + ': missing explanation');
@@ -67,6 +69,7 @@ for (const spec of cases) {
     const count = sizes.get(i) || 0;
     if (count < spec.minGroup || count > spec.maxGroup) errors.push(spec.name + ': stimulus ' + (i + 1) + ' has ' + count + ' questions outside the expected range');
   }
+  if (Math.max(...answerPositions) - Math.min(...answerPositions) > 1) errors.push(spec.name + ': correct answer positions must be balanced A-D; found ' + answerPositions.join(','));
   console.log(spec.name + ': ' + questions.length + ' questions across ' + stimuli.length + ' connected large questions');
 }
 // The difficulty selector must expose the separately maintained advanced bank.
