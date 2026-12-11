@@ -231,7 +231,7 @@ function safeMathStimulusHtml(value){
   if(!allowed.has(tag))return document.createTextNode(node.textContent||"");
   const copy=document.createElement(tag);
   if(tag==="th"||tag==="td"){
-   for(const name of ["colspan","rowspan"]){const v=node.getAttribute(name)||"";if(/^\\d{1,2}$/.test(v))copy.setAttribute(name,v);}
+   for(const name of ["colspan","rowspan"]){const v=node.getAttribute(name)||"";if(/^\d{1,2}$/.test(v))copy.setAttribute(name,v);}
    if(tag==="th"){const scope=node.getAttribute("scope");if(scope==="row"||scope==="col")copy.setAttribute("scope",scope);}
   }
   for(const child of node.childNodes){const safe=copyNode(child);if(safe)copy.appendChild(safe);}
