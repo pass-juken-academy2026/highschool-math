@@ -95,8 +95,16 @@ try {
   if (JSON.stringify(positions) !== JSON.stringify([2, 2, 2, 2])) {
     errors.push('Advanced mathematics answer positions must be balanced A-D; found ' + positions.join(','));
   }
+  const parameter = advancedQuestions.find(q => String(q[0]).includes('2つの解が、ともに 0 より大きく 4 より小さい'));
+  if (!parameter || parameter[1][parameter[2]] !== '0<a<4−√7') {
+    errors.push('Advanced parameter question must mark 0<a<4−√7 as the correct answer.');
+  }
+  const binomial = advancedQuestions.find(q => String(q[0]).includes('成功確率0.6'));
+  if (!binomial || binomial[1][binomial[2]] !== '0.33696') {
+    errors.push('Advanced binomial question must mark 0.33696 as the correct answer.');
+  }
   const geometric = advancedQuestions.find(q => String(q[0]).includes('第2項と第4項の和が20'));
-  if (!geometric || geometric[2] !== 0 || !String(geometric[3]).includes('したがって正解は30')) {
+  if (!geometric || geometric[1][geometric[2]] !== '30' || !String(geometric[3]).includes('したがって正解は30')) {
     errors.push('Advanced geometric-series question must mark 30 as the correct answer.');
   }
 } catch (e) {
