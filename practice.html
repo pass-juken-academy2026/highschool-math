@@ -220,13 +220,34 @@ async function copyPracticeText(kind) {
     if (status) status.textContent = "自動コピーできませんでした。ブラウザの権限を確認してください。";
   }
 }
+function safeMathStimulusHtml(value){
+ const parsed=new DOMParser().parseFromString(String(value??""),"text/html");
+ const allowed=new Set(["p","br","code","pre","strong","b","em","i","small","span","div","blockquote","ul","ol","li","sup","sub","table","thead","tbody","tfoot","tr","th","td"]);
+ const copyNode=node=>{
+  if(node.nodeType===3)return document.createTextNode(node.nodeValue||"");
+  if(node.nodeType!==1)return null;
+  const tag=node.tagName.toLowerCase();
+  if(["script","style","iframe","object","embed","svg","math","template"].includes(tag))return null;
+  if(!allowed.has(tag))return document.createTextNode(node.textContent||"");
+  const copy=document.createElement(tag);
+  if(tag==="th"||tag==="td"){
+   for(const name of ["colspan","rowspan"]){const v=node.getAttribute(name)||"";if(/^\\d{1,2}$/.test(v))copy.setAttribute(name,v);}
+   if(tag==="th"){const scope=node.getAttribute("scope");if(scope==="row"||scope==="col")copy.setAttribute("scope",scope);}
+  }
+  for(const child of node.childNodes){const safe=copyNode(child);if(safe)copy.appendChild(safe);}
+  return copy;
+ };
+ const wrapper=document.createElement("div");
+ for(const child of parsed.body.childNodes){const safe=copyNode(child);if(safe)wrapper.appendChild(safe);}
+ return wrapper.innerHTML;
+}
 function exportPracticePdf(kind){
  if(!Array.isArray(questions)||!questions.length){alert("先に演習を開始してください。");return;}
  const mode=$("mode").value;
  const title=document.querySelector("h1")?.textContent||"数学 演習";
  const stamp=new Date().toLocaleDateString("ja-JP");
  let body="",lastStimulus="";
- const renderStimulus=(q)=>{const st=pdfStimulusFor(q,mode);if(!st)return "";const key=mode+":"+String(q[4]??"0");if(key===lastStimulus)return "";lastStimulus=key;return '<section class="stimulus"><h2>'+pdfEscape(st.title||"資料")+'</h2><p>'+pdfEscape(st.text||"")+'</p><div>'+String(st.table||"")+'</div></section>';};
+ const renderStimulus=(q)=>{const st=pdfStimulusFor(q,mode);if(!st)return "";const key=mode+":"+String(q[4]??"0");if(key===lastStimulus)return "";lastStimulus=key;return '<section class="stimulus"><h2>'+pdfEscape(st.title||"資料")+'</h2><p>'+pdfEscape(st.text||"")+'</p><div>'+safeMathStimulusHtml(st.table)+'</div></section>';};
  const questionHtml=(q,i)=>{const opts=Array.isArray(q[1])?q[1]:[];return '<article class="question"><h3>問題 '+(i+1)+'</h3><p class="prompt">'+pdfEscape(q[0])+'</p><ol class="choices" type="A">'+opts.map(v=>'<li>'+pdfEscape(v)+'</li>').join("")+'</ol></article>';};
  const answerHtml=(q,i)=>'<article class="answer"><h3>問題 '+(i+1)+'</h3><p><strong>'+pdfEscape(q[0])+'</strong></p><p><strong>正解：</strong>'+pdfEscape((q[1]||[])[q[2]]??"未設定")+'</p><p><strong>解説：</strong>'+pdfEscape(q[3]||"解説未設定")+'</p></article>';
  if(kind==="questions"||kind==="combined"){
