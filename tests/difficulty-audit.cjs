@@ -7,6 +7,9 @@ if (!bankMatch || !setMatch) {
   process.exit(1);
 }
 const titles = [...bankMatch[1].matchAll(/\["((?:\\\\.|[^"\\\\])*)",\[/g)].map(match => match[1]);
+const basicIndices = setMatch[1].split(",").map(value => Number(value.trim()));
+const basic = new Set(basicIndices);
+const errors = [];
 const bank = JSON.parse(bankMatch[1]);
 const expectedQuestionRevisions = [
   { index: 32, prompt: "【平面上の曲線】楕円 x²/9+y²/4=1 の焦点の座標は？", answer: 0, explanation: "c²=a²−b²=9−4=5" },
@@ -18,9 +21,6 @@ for (const expected of expectedQuestionRevisions) {
   if (!question || question[2] !== expected.answer) errors.push(`Question #${expected.index + 1} has an unexpected answer index.`);
   if (!question || !String(question[3] || "").includes(expected.explanation)) errors.push(`Question #${expected.index + 1} explanation does not preserve the reviewed mathematical reasoning.`);
 }
-const basicIndices = setMatch[1].split(",").map(value => Number(value.trim()));
-const basic = new Set(basicIndices);
-const errors = [];
 if (new Set(basicIndices).size !== basicIndices.length) errors.push("Duplicate basic difficulty indices.");
 if (basicIndices.some(index => !Number.isInteger(index) || index < 0 || index >= titles.length)) errors.push("Basic difficulty index is outside the base question bank.");
 const mustBeBasic = [7, 8, 30, 43, 44, 45, 47, 57, 59, 62];
