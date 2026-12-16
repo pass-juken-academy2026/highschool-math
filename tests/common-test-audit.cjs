@@ -126,5 +126,43 @@ try {
 } catch (e) {
   errors.push('Could not validate advanced mathematics questions: ' + e.message);
 }
+// Check exact prompt duplication across every independently selectable math bank.
+try {
+  const allBanks = [
+    ['base', extractArray(source, 'BANK'), 76],
+    ['advanced', extractArray(source, 'ADVANCED_MATH_QUESTIONS'), 8],
+    ['math-I-A-common', extractArray(source, 'COMMON_TEST'), 23],
+    ['math-II-B-C-common', extractArray(source, 'COMMON_TEST_2BC'), 31],
+    ['math-III-individual', extractArray(source, 'INDIVIDUAL_TEST'), 8],
+  ];
+  const seenPrompts = new Map();
+  let totalPrompts = 0;
+  for (const [bankName, questions, expectedCount] of allBanks) {
+    if (questions.length !== expectedCount) {
+      errors.push(bankName + ': expected ' + expectedCount + ' prompts in cross-bank duplicate audit, found ' + questions.length);
+    }
+    for (const [index, question] of questions.entries()) {
+      const prompt = normalize(question?.[0]);
+      if (!prompt) {
+        errors.push(bankName + ' question ' + (index + 1) + ': empty prompt in cross-bank audit');
+        continue;
+      }
+      const previous = seenPrompts.get(prompt);
+      if (previous) {
+        errors.push('Exact duplicate prompt across math banks: ' + previous.bank + ' question ' + (previous.index + 1) +
+          ' and ' + bankName + ' question ' + (index + 1));
+      } else {
+        seenPrompts.set(prompt, { bank: bankName, index });
+      }
+      totalPrompts++;
+    }
+  }
+  if (totalPrompts !== 146 || seenPrompts.size !== 146) {
+    errors.push('Expected 146 unique math prompts across all banks; checked ' + totalPrompts +
+      ' records and found ' + seenPrompts.size + ' unique prompts.');
+  }
+} catch (e) {
+  errors.push('Could not validate cross-bank mathematics prompt uniqueness: ' + e.message);
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Common-test and difficulty-mode mathematics checks passed.');
