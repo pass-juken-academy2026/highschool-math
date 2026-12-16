@@ -7,6 +7,17 @@ if (!bankMatch || !setMatch) {
   process.exit(1);
 }
 const titles = [...bankMatch[1].matchAll(/\["((?:\\\\.|[^"\\\\])*)",\[/g)].map(match => match[1]);
+const bank = JSON.parse(bankMatch[1]);
+const expectedQuestionRevisions = [
+  { index: 32, prompt: "【平面上の曲線】楕円 x²/9+y²/4=1 の焦点の座標は？", answer: 0, explanation: "c²=a²−b²=9−4=5" },
+  { index: 34, prompt: "【三角関数】tan45° の値は？", answer: 1, explanation: "tan45°=1" },
+];
+for (const expected of expectedQuestionRevisions) {
+  const question = bank[expected.index];
+  if (!question || question[0] !== expected.prompt) errors.push(`Question #${expected.index + 1} does not match its reviewed replacement prompt.`);
+  if (!question || question[2] !== expected.answer) errors.push(`Question #${expected.index + 1} has an unexpected answer index.`);
+  if (!question || !String(question[3] || "").includes(expected.explanation)) errors.push(`Question #${expected.index + 1} explanation does not preserve the reviewed mathematical reasoning.`);
+}
 const basicIndices = setMatch[1].split(",").map(value => Number(value.trim()));
 const basic = new Set(basicIndices);
 const errors = [];
