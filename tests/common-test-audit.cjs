@@ -127,6 +127,7 @@ try {
   errors.push('Could not validate advanced mathematics questions: ' + e.message);
 }
 // Check exact prompt duplication across every independently selectable math bank.
+const normalizeMathPrompt = value => String(value || '').normalize('NFKC').toLocaleLowerCase().replace(/\\s+/g, '');
 try {
   const allBanks = [
     ['base', extractArray(source, 'BANK'), 76],
@@ -142,7 +143,7 @@ try {
       errors.push(bankName + ': expected ' + expectedCount + ' prompts in cross-bank duplicate audit, found ' + questions.length);
     }
     for (const [index, question] of questions.entries()) {
-      const prompt = normalize(question?.[0]);
+      const prompt = normalizeMathPrompt(question?.[0]);
       if (!prompt) {
         errors.push(bankName + ' question ' + (index + 1) + ': empty prompt in cross-bank audit');
         continue;
