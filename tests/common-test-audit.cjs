@@ -165,5 +165,34 @@ try {
 } catch (e) {
   errors.push('Could not validate cross-bank mathematics prompt uniqueness: ' + e.message);
 }
+// Regression checks for the 2026-12-17 semantic-overlap revisions.
+const semanticRevisionChecks = [
+  ['【座標と距離】2点A(1,2)、B(4,6)間の距離は？', '5'],
+  ['【面積】直線 y=2−x とx軸、y軸で囲まれる三角形の面積は？', '2'],
+  ['【二項定理】(x+2)³を展開したとき、x²の項の係数は？', '6'],
+  ['【対数の性質】log₂12−log₂3 の値は？', '2'],
+  ['【合成関数の微分】f(x)=(2x+1)³ の導関数は？', '6(2x+1)²'],
+  ['【置換積分】∫2x(x²+1)³ dx は？（積分定数を C とする）', '(x²+1)⁴/4+C']
+];
+const revisedBase = extractArray(source, 'BANK');
+for (const [prompt, expectedAnswer] of semanticRevisionChecks) {
+  const question = revisedBase.find(q => String(q[0]).includes(prompt));
+  if (!question || question[1][question[2]] !== expectedAnswer) {
+    errors.push('Semantic-overlap revision missing or incorrect: ' + prompt);
+  }
+}
+const retiredBasePrompts = [
+  '直角三角形で斜辺が5、他の一辺が3のとき',
+  '【積分法】∫₀¹ 2x dx の値は？',
+  '【指数】3²×3³ を計算すると？',
+  '【対数】log₅25 の値は？',
+  '【微分】f(x)=4x³−2x の導関数は？',
+  '【積分】∫(6x²−4) dx は？'
+];
+for (const prompt of retiredBasePrompts) {
+  if (revisedBase.some(q => String(q[0]).includes(prompt))) {
+    errors.push('Retired repeated-skill prompt remains in the base bank: ' + prompt);
+  }
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Common-test and difficulty-mode mathematics checks passed.');
